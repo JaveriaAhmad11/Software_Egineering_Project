@@ -36,3 +36,6 @@ All 29 tests pass: `python -m pytest tests -v` on Python 3.13.
 | FR-11 | Pipeline orchestrator: spec, validate, RTL, port contract, testbench, usefulness check, verify/repair, lint, report | SCRUM-49 | PR #<number> | spec_intake, rtl_gen, testbench, repair v1.0 | `tests/test_pipeline.py` (mocked stages) |
 | AIR-03 | Testbench usefulness check against a do-nothing stub design | SCRUM-49 | PR #<number> | N/A | `tests/test_pipeline.py` (usefulness tests) |
 | NFR-04 | One shared Gemini client per run, per-stage prompt version and elapsed time recorded | SCRUM-49 | PR #<number> | N/A | `tests/test_pipeline.py` (run data tests) |
+| FR-12 | Report agent: run report with spec, ports, files, attempts, lint, testbench check, model, prompts, Gemini calls | SCRUM-50 | PR #<number> | report v1.0 | `tests/test_report.py`, `examples/sample_report.md` |
+| AIR-04 | Model-written rationale labelled unverified, facts only from run data | SCRUM-50 | PR #<number> | report v1.0 | `tests/test_report.py` (rationale tests) |
+| NFR-05 | Report is written even when the model fails | SCRUM-50 | PR #33 | report v1.0 | `tests/test_report.py` (failure tests) |
