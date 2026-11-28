@@ -219,6 +219,8 @@ def main(argv=None, generate=None, verify=None, repair=None, generate_tb=None) -
         
         def progress(stage, message=""):
             print(f"[{stage}] {message}".rstrip())
+        if args.repair and args.verify and not args.tb:
+            parser.error("--repair needs a testbench: add --tb FILE")
 
         try:
             # We pass the user's request and our progress printer to Shamin's function
