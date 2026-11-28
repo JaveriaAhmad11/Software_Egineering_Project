@@ -29,7 +29,7 @@ from agents.verifier.lint import as_text, check_rtl
 CASES_FILE = Path("tests/prompt_cases.json")
 OUT_FILE = Path("docs/sprint1/prompt_test_results.md")
 PIPELINE_OUT_FILE = Path("docs/sprint3/pipeline_results.md")
-PROMPT_VERSION = "v1.0"  # rtl_gen prompt used by the Sprint 1 mode; change with a new version
+PROMPT_VERSION = "v1.0"
 
 
 # ---- shared helpers ------------------------------------------------------------------------
@@ -50,7 +50,7 @@ def get_code(result):
     """The agent returns the path of the saved .v file (or the code itself)."""
     p = Path(str(result))
     if len(str(result)) < 260 and p.suffix == ".v" and p.exists():
-        return p.read_text(), p
+        return p.read_text(encoding="utf-8"), p
     return str(result), None
 
 
@@ -90,16 +90,15 @@ def run_prompt_mode(cases):
         print(f"Running {c['id']} {c['name']} ...")
         try:
             code, path = get_code(generate_rtl(c["request"]))
-        except Exception as e:  # API errors, timeouts, agent validation
+        except Exception as e:
             msg = str(e)[:80]
             print("  -> ERROR:", msg)
             rows.append((c["id"], c["name"], "ERROR", msg))
             continue
         issues = check_rules(code, c["ports"])
-        # H4: compile only (no testbench in this mode)
         tmp = path or Path("tmp_case.v")
         if path is None:
-            tmp.write_text(code)
+            tmp.write_text(code, encoding="utf-8")
         res = run_verification(tmp)
         if path is None:
             tmp.unlink()
