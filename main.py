@@ -204,9 +204,15 @@ def main(argv=None, generate=None, verify=None, repair=None, generate_tb=None) -
     args = parser.parse_args(argv)
     if bool(args.request) == bool(args.verify):
         parser.error("give either a request or --verify FILE (not both)")
+    
     # AC3: usage error if both flags are passed
     if args.pipeline and getattr(args, "verify", False):
         parser.error("--pipeline cannot be combined with --verify (exit 2)")
+        
+    # THIS MUST BE OUTSIDE THE PIPELINE BLOCK:
+    if args.repair and args.verify and not args.tb:
+        parser.error("--repair needs a testbench: add --tb FILE")
+
     if args.pipeline:
         # Import here to avoid circular import issues if pipeline imports CLI tools
         from agents.pipeline import run_pipeline
