@@ -27,3 +27,12 @@ All 29 tests pass: `python -m pytest tests -v` on Python 3.13.
 | **NFR-01** | Offline execution with mocked clients | SCRUM-43 / SCRUM-38 | PR # [Link] | N/A | Project-wide unit test suite (137 tests) |
 | **AIR-01** | Repair prompt configuration & constraints | SCRUM-43 | PR # [Link] | v1.0 | `tests/test_repair.py` |
 | **AIR-02** | Model latency audit & timeout bounds | SCRUM-47 / S2-12 | PR # [Link] | N/A | `.env.example` / Live audit logs |
+
+
+# Requirements Traceability Matrix - Sprint 3
+
+| Requirement ID | Description | Jira | Pull Request | Prompt Version | Verification Test |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| FR-11 | Pipeline orchestrator: spec, validate, RTL, port contract, testbench, usefulness check, verify/repair, lint, report | SCRUM-49 | PR #<number> | spec_intake, rtl_gen, testbench, repair v1.0 | `tests/test_pipeline.py` (mocked stages) |
+| AIR-03 | Testbench usefulness check against a do-nothing stub design | SCRUM-49 | PR #<number> | N/A | `tests/test_pipeline.py` (usefulness tests) |
+| NFR-04 | One shared Gemini client per run, per-stage prompt version and elapsed time recorded | SCRUM-49 | PR #<number> | N/A | `tests/test_pipeline.py` (run data tests) |
