@@ -9,16 +9,20 @@ from __future__ import annotations
 import argparse
 import re
 import sys
+import tempfile
 from pathlib import Path
 
 from agents.gemini_client import GeminiCallFailed, GeminiClient, GeminiConfigError
 from agents.rtl_gen.agent import RTLGenerationError, extract_verilog, validate_verilog
+from agents.spec_intake.schema import render_spec, validate_spec
 from agents.verifier.harness import classify_failure, run_verification
 
 ROOT = Path(__file__).resolve().parents[2]
 PROMPT_VERSION = "v1.0"
 PROMPT_PATH = ROOT / "prompts" / "testbench" / PROMPT_VERSION / "system_prompt.md"
 OUTPUT_DIR = ROOT / "outputs"
+SPEC_PROMPT_VERSION = "v1.1"  # prompt used by generate_testbench_from_spec (PROMPT_VERSION stays v1.0)
+SPEC_PROMPT_PATH = ROOT / "prompts" / "testbench" / SPEC_PROMPT_VERSION / "system_prompt.md"
 
 
 class InvalidTestbenchError(Exception):
@@ -72,6 +76,82 @@ def generate_testbench(code: str, spec: str, client=None, out_dir=OUTPUT_DIR) ->
     path = out_dir / f"{dut_name}_tb.v"
     path.write_text(tb + "\n", encoding="utf-8")
     return path
+
+
+def build_spec_prompt(spec: dict) -> str:
+    """Prompt v1.1: the rendered specification only. The RTL is deliberately not included."""
+    return (
+        f"{load_system_prompt(SPEC_PROMPT_PATH)}\n\n---\nSPECIFICATION:\n{render_spec(spec)}\n"
+        f"The design under test is the module `{spec['module_name']}`. Its implementation is not shown."
+    )
+
+
+def generate_testbench_from_spec(spec: dict, client=None, out_dir=OUTPUT_DIR) -> Path:
+    """S3-07: generate <module>_tb.v from a spec dict, without needing the RTL (prompt v1.1).
+
+    The spec is validated before any model call (SpecError), and the reply passes the same
+    validate_testbench rules as generate_testbench before anything is written.
+    """
+    spec = validate_spec(spec)
+    client = client or GeminiClient()
+    raw = client.generate(build_spec_prompt(spec))
+    tb = extract_verilog(raw)
+    validate_testbench(tb, spec["module_name"])  # reject before writing anything to disk
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    path = out_dir / f"{spec['module_name']}_tb.v"
+    path.write_text(tb + "\n", encoding="utf-8")
+    return path
+
+
+def build_stub(spec: dict) -> str:
+    """A do-nothing design: the spec's module name and ports, every output tied to 0, no behaviour.
+
+    inout ports are driven to high-Z.
+    """
+    spec = validate_spec(spec)
+    decls, drives = [], []
+    for port in spec["ports"]:
+        width = f"[{port['width'] - 1}:0] " if port["width"] > 1 else ""
+        decls.append(f"{port['direction']} {width}{port['name']}")
+        if port["direction"] == "output":
+            drives.append(f"assign {port['name']} = {port['width']}'d0;")
+        elif port["direction"] == "inout":
+            drives.append(f"assign {port['name']} = {port['width']}'bz;")
+    return (f"module {spec['module_name']}(\n  " + ",\n  ".join(decls) + "\n);\n"
+            + "\n".join(drives) + "\nendmodule\n")
+
+
+def check_vacuity(testbench, spec: dict, timeout: float = 10) -> dict:
+    """S3-07: a testbench must FAIL against a do-nothing stub built from the spec's ports.
+
+    Returns {"trusted": bool, "reason": str}. trusted is True only when the testbench compiles
+    with the stub and finishes as assertion_failure. A testbench that prints PASS against the stub
+    is vacuous; one that does not compile with the stub does not match the spec.
+    Limitation: a design whose correct outputs are all 0 cannot be told apart from the stub.
+    """
+    stub = build_stub(spec)
+    with tempfile.TemporaryDirectory() as tmp:
+        stub_file = Path(tmp) / f"{spec['module_name']}_stub.v"
+        stub_file.write_text(stub, encoding="utf-8")
+        result = run_verification(stub_file, testbench, timeout=timeout)
+    kind = classify_failure(result, testbench)["kind"]
+    if kind == "assertion_failure":
+        return {"trusted": True,
+                "reason": "the testbench fails a do-nothing stub (outputs tied to 0), so it can detect a missing implementation"}
+    if kind == "ok":
+        return {"trusted": False,
+                "reason": "vacuous: the testbench prints PASS against a stub whose outputs are all tied to 0"}
+    if kind == "testbench_error" and not result["compiled"]:
+        return {"trusted": False,
+                "reason": "the testbench does not compile with the stub, so it does not match the spec's ports"}
+    if kind == "testbench_error":
+        return {"trusted": False, "reason": "the testbench ran against the stub but printed neither PASS nor FAIL"}
+    if kind == "timeout":
+        return {"trusted": False, "reason": "the testbench hangs against the stub (timeout)"}
+    if kind == "tool_missing":
+        return {"trusted": False, "reason": "iverilog/vvp not found, so the usefulness check could not run"}
+    return {"trusted": False, "reason": f"the stub could not be verified ({kind})"}
 
 
 def check_testbench(testbench, reference, mutant, timeout: float = 10) -> dict:
