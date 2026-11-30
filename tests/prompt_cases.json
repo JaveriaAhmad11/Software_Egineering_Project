@@ -28,5 +28,23 @@
     "name": "1011 detector FSM",
     "request": "Moore FSM that detects the serial sequence 1011. Ports: clk, rst_n, din, detected.",
     "ports": ["clk", "rst_n", "din", "detected"]
+  },
+  {
+    "id": "PC-06",
+    "name": "8-bit shift register",
+    "request": "8-bit serial-in parallel-out shift register that shifts left on every clock while en is high, with active-low synchronous reset. Ports: clk, rst_n, en, din, q.",
+    "ports": ["clk", "rst_n", "en", "din", "q"]
+  },
+  {
+    "id": "PC-07",
+    "name": "4-to-2 priority encoder",
+    "request": "4-to-2 priority encoder with a valid flag: the highest set bit of d wins, y holds its index, and valid is 1 when any bit of d is set. Ports: d, y, valid.",
+    "ports": ["d", "y", "valid"]
+  },
+  {
+    "id": "PC-08",
+    "name": "Rising-edge detector",
+    "request": "Rising-edge detector that raises pulse for exactly one clock cycle when sig goes from 0 to 1, with active-low synchronous reset. Ports: clk, rst_n, sig, pulse.",
+    "ports": ["clk", "rst_n", "sig", "pulse"]
   }
 ]
