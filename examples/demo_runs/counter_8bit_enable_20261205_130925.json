@@ -1,0 +1,169 @@
+{
+  "request": "8-bit counter with enable",
+  "spec": {
+    "module_name": "counter_8bit_enable",
+    "summary": "An 8-bit synchronous counter with an active-high enable signal and a reset.",
+    "ports": [
+      {
+        "name": "clk",
+        "direction": "input",
+        "width": 1
+      },
+      {
+        "name": "rst",
+        "direction": "input",
+        "width": 1
+      },
+      {
+        "name": "en",
+        "direction": "input",
+        "width": 1
+      },
+      {
+        "name": "count",
+        "direction": "output",
+        "width": 8
+      }
+    ],
+    "behaviour": [
+      "On the rising edge of clk, if rst is high, the count is reset to 0.",
+      "If rst is low and en is high, the count increments by 1 on each clock cycle.",
+      "If en is low, the count holds its current value."
+    ],
+    "test_scenarios": [
+      "Assert reset and verify that count becomes 0.",
+      "Enable the counter and verify that it counts up from 0 to 255 and wraps around.",
+      "Disable the counter and verify that the count value remains unchanged."
+    ]
+  },
+  "spec_text": "Module: counter_8bit_enable\nSummary: An 8-bit synchronous counter with an active-high enable signal and a reset.\nPorts:\n  - clk: input width 1\n  - rst: input width 1\n  - en: input width 1\n  - count: output width 8\nBehaviour:\n  - On the rising edge of clk, if rst is high, the count is reset to 0.\n  - If rst is low and en is high, the count increments by 1 on each clock cycle.\n  - If en is low, the count holds its current value.\nTest scenarios:\n  - Assert reset and verify that count becomes 0.\n  - Enable the counter and verify that it counts up from 0 to 255 and wraps around.\n  - Disable the counter and verify that the count value remains unchanged.\n",
+  "design": "D:\\NUST\\Semester 5\\Software Engineering\\VeriLoop\\Software_Egineering_Project\\outputs\\counter_8bit_enable.v",
+  "testbench": "D:\\NUST\\Semester 5\\Software Engineering\\VeriLoop\\Software_Egineering_Project\\outputs\\counter_8bit_enable_tb.v",
+  "final_file": "D:\\NUST\\Semester 5\\Software Engineering\\VeriLoop\\Software_Egineering_Project\\outputs\\repair\\counter_8bit_enable_attempts\\counter_8bit_enable_attempt0.v",
+  "repairs": 0,
+  "history": [
+    {
+      "attempt": 0,
+      "file": "D:\\NUST\\Semester 5\\Software Engineering\\VeriLoop\\Software_Egineering_Project\\outputs\\repair\\counter_8bit_enable_attempts\\counter_8bit_enable_attempt0.v",
+      "kind": "ok",
+      "errors": [],
+      "log": "PASS\ncounter_8bit_enable_tb.v:103: $finish called at 2927000 (1ps)\n"
+    }
+  ],
+  "lint": [],
+  "testbench_check": {
+    "verdict": "useful",
+    "message": "the testbench rejects a do-nothing design (assertion_failure)"
+  },
+  "report": "D:\\NUST\\Semester 5\\Software Engineering\\VeriLoop\\Software_Egineering_Project\\outputs\\counter_8bit_enable_report.md",
+  "notes": [
+    "the testbench is model-generated and not validated against a reference design"
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "gemini_calls": [
+    {
+      "ok": true,
+      "attempt": 1,
+      "model": "gemini-3.5-flash-lite",
+      "latency_s": 7.0111165046691895,
+      "input_tokens": 221,
+      "output_tokens": 224,
+      "total_tokens": 445
+    },
+    {
+      "ok": true,
+      "attempt": 1,
+      "model": "gemini-3.5-flash-lite",
+      "latency_s": 2.5917091369628906,
+      "input_tokens": 415,
+      "output_tokens": 115,
+      "total_tokens": 530
+    },
+    {
+      "ok": true,
+      "attempt": 1,
+      "model": "gemini-3.5-flash-lite",
+      "latency_s": 4.957425355911255,
+      "input_tokens": 786,
+      "output_tokens": 807,
+      "total_tokens": 1593
+    },
+    {
+      "ok": true,
+      "attempt": 1,
+      "model": "gemini-3.5-flash-lite",
+      "latency_s": 2.5843355655670166,
+      "input_tokens": 531,
+      "output_tokens": 103,
+      "total_tokens": 634
+    }
+  ],
+  "prompt_versions": {
+    "spec_intake": "v1.0",
+    "rtl_gen": "v1.0",
+    "testbench": "v1.0",
+    "repair": "v1.0",
+    "report": "v1.0"
+  },
+  "stages": [
+    {
+      "stage": "spec_intake",
+      "prompt_version": "v1.0",
+      "elapsed_s": 7.03
+    },
+    {
+      "stage": "validate",
+      "prompt_version": null,
+      "elapsed_s": 0.0
+    },
+    {
+      "stage": "rtl_gen",
+      "prompt_version": "v1.0",
+      "elapsed_s": 2.656
+    },
+    {
+      "stage": "port_check",
+      "prompt_version": null,
+      "elapsed_s": 0.001
+    },
+    {
+      "stage": "testbench",
+      "prompt_version": "v1.0",
+      "elapsed_s": 5.007
+    },
+    {
+      "stage": "usefulness",
+      "prompt_version": null,
+      "elapsed_s": 2.123
+    },
+    {
+      "stage": "verify",
+      "prompt_version": "v1.0",
+      "elapsed_s": 0.218
+    },
+    {
+      "stage": "lint",
+      "prompt_version": null,
+      "elapsed_s": 0.001
+    },
+    {
+      "stage": "report",
+      "prompt_version": "v1.0",
+      "elapsed_s": 2.62
+    }
+  ],
+  "status": "PASS",
+  "stage": "done",
+  "message": "",
+  "files": {
+    "design": "module counter_8bit_enable (\n    input wire clk,\n    input wire rst,\n    input wire en,\n    output reg [7:0] count\n);\n\n    always @(posedge clk) begin\n        if (rst) begin\n            count <= 8'd0;\n        end else if (en) begin\n            count <= count + 8'd1;\n        end else begin\n            count <= count;\n        end\n    end\n\nendmodule\n",
+    "testbench": "`timescale 1ns/1ps\n\nmodule counter_8bit_enable_tb;\n\n    // DUT Signals\n    reg clk;\n    reg rst;\n    reg en;\n    wire [7:0] count;\n\n    // Verification bookkeeping\n    integer mismatches;\n    reg [7:0] expected_count;\n\n    // Instantiate the DUT\n    counter_8bit_enable uut (\n        .clk(clk),\n        .rst(rst),\n        .en(en),\n        .count(count)\n    );\n\n    // Clock generation: 10ns period\n    initial begin\n        clk = 0;\n        forever #5 clk = ~clk;\n    end\n\n    // Behavioral reference model & self-checking\n    always @(posedge clk) begin\n        if (rst) begin\n            expected_count <= 8'd0;\n        end else if (en) begin\n            expected_count <= expected_count + 8'd1;\n        end else begin\n            expected_count <= expected_count;\n        end\n    end\n\n    // Monitor and compare on the falling clock edge\n    always @(negedge clk) begin\n        // Skip check during initial reset stabilization if needed, \n        // but here we check every falling edge after startup.\n        #1; // small delay to let signals settle after posedge\n        if (count !== expected_count) begin\n            $display(\"FAIL: At time %0t, expected count = %0h, seen = %0h\", $time, expected_count, count);\n            mismatches = mismatches + 1;\n        end\n    end\n\n    // Test sequence\n    initial begin\n        mismatches = 0;\n        rst = 1;\n        en = 0;\n\n        // Apply reset\n        @(posedge clk);\n        #2;\n        rst = 1;\n        \n        // Hold reset for a few cycles\n        repeat (3) @(posedge clk);\n        #2;\n        \n        // Release reset, keep disabled\n        rst = 0;\n        en = 0;\n        repeat (3) @(posedge clk);\n        #2;\n\n        // Enable counter and let it count past wrap-around (0 to 255 and back to 0)\n        en = 1;\n        // 265 cycles is enough to go from 0 to 255 and wrap around a few times\n        repeat (265) @(posedge clk);\n        #2;\n\n        // Disable counter and verify it holds value\n        en = 0;\n        repeat (5) @(posedge clk);\n        #2;\n\n        // Enable again briefly\n        en = 1;\n        repeat (10) @(posedge clk);\n        #2;\n\n        // Test reset in the middle of operation\n        rst = 1;\n        @(posedge clk);\n        #2;\n        rst = 0;\n        repeat (5) @(posedge clk);\n        #2;\n\n        // Final results report\n        if (mismatches == 0) begin\n            $display(\"PASS\");\n        end else begin\n            $display(\"FAIL: %0d mismatches\", mismatches);\n        end\n\n        $finish;\n    end\n\n    // Watchdog timer\n    initial begin\n        #1000000;\n        $display(\"FAIL: watchdog timeout\");\n        $finish;\n    end\n\nendmodule\n",
+    "report": "# Design report: counter_8bit_enable\n\n- **Status:** PASS (stage: done)\n- **Repairs applied:** 0\n- **Request:** 8-bit counter with enable\n- **Generated:** 2026-12-05 13:06\n\n## Specification\n\n**Summary:** An 8-bit synchronous counter with an active-high enable signal and a reset.\n\n**Behaviour:**\n- On the rising edge of clk, if rst is high, the count is reset to 0.\n- If rst is low and en is high, the count increments by 1 on each clock cycle.\n- If en is low, the count holds its current value.\n\n**Test scenarios:**\n- Assert reset and verify that count becomes 0.\n- Enable the counter and verify that it counts up from 0 to 255 and wraps around.\n- Disable the counter and verify that the count value remains unchanged.\n\n## Ports\n\n| Name | Direction | Width |\n|---|---|---|\n| clk | input | 1 |\n| rst | input | 1 |\n| en | input | 1 |\n| count | output | 8 |\n\n## Files\n\n- Design as generated: `outputs/counter_8bit_enable.v`\n- Testbench: `outputs/counter_8bit_enable_tb.v`\n- Final design: `outputs/repair/counter_8bit_enable_attempts/counter_8bit_enable_attempt0.v`\n\n## Verification attempts\n\n| Step | Result | Detail |\n|---|---|---|\n| original | ok | PASS |\n\n## Lint findings\n\nNo lint findings.\n\n## Testbench check\n\n- **Usefulness check:** useful: the testbench rejects a do-nothing design (assertion_failure)\n- the testbench is model-generated and not validated against a reference design\n\n## Model and prompt versions\n\n- **Model:** gemini-3.5-flash-lite\n\n| Agent | Prompt version |\n|---|---|\n| repair | v1.0 |\n| report | v1.0 |\n| rtl_gen | v1.0 |\n| spec_intake | v1.0 |\n| testbench | v1.0 |\n\n## Stage timings\n\n| Stage | Prompt version | Elapsed (s) |\n|---|---|---|\n| spec_intake | v1.0 | 7.03 |\n| validate | n/a | 0.0 |\n| rtl_gen | v1.0 | 2.656 |\n| port_check | n/a | 0.001 |\n| testbench | v1.0 | 5.007 |\n| usefulness | n/a | 2.123 |\n| verify | v1.0 | 0.218 |\n| lint | n/a | 0.001 |\n| report | v1.0 | 0.0 |\n\n## Gemini calls\n\n| # | Model | OK | Attempt | Latency (s) | Input tokens | Output tokens | Total tokens |\n|---|---|---|---|---|---|---|---|\n| 1 | gemini-3.5-flash-lite | yes | 1 | 7.0 | 221 | 224 | 445 |\n| 2 | gemini-3.5-flash-lite | yes | 1 | 2.6 | 415 | 115 | 530 |\n| 3 | gemini-3.5-flash-lite | yes | 1 | 5.0 | 786 | 807 | 1593 |\n| 4 | gemini-3.5-flash-lite | yes | 1 | 2.6 | 531 | 103 | 634 |\n\n4 call(s), 17.1 s of API latency, 3202 total tokens (calls without token data are not counted). Calls are listed in the order they were made.\n\n## Design rationale (unverified, written by the model)\n\n> Written by the model from the specification and the design. It is not checked against the verification results and may contain mistakes.\n\nThe counter_8bit_enable module is structured around a single procedural block triggered by the rising edge of the clock input. It utilizes an 8-bit register state element named count, which is managed by a synchronous reset and an active-high enable signal. When the reset input is asserted, the count value is cleared to zero synchronously. Otherwise, if the enable signal is asserted, the register increments by one on each clock cycle, and it holds its current value when the enable signal is deasserted.\n\n---\nEvery section above except the design rationale is rendered from the run data.\n"
+  },
+  "calls": {
+    "calls": 4,
+    "failed": 0,
+    "avg_latency_s": 4.3,
+    "tokens": 3202
+  }
+}
