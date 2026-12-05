@@ -114,3 +114,7 @@ All tests run without an API key: the LLM is mocked. The simulator tests skip th
 - [docs/requirements.md](docs/requirements.md) and [docs/traceability.md](docs/traceability.md) - requirements and their stories, PRs, prompt versions and tests
 - [docs/team_agreements.md](docs/team_agreements.md) - Definition of Ready and Done
 - `docs/sprint1/`, `docs/sprint2/`, `docs/sprint3/` - plans, logs, retrospectives and evidence (kept as a historical record)
+
+### Run the Web UI
+```bash
+streamlit run app.py

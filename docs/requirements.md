@@ -10,3 +10,5 @@
 
 ## AI Constraints
 * **AIR-01:** Repair prompt generation must strictly enforce Verilog-2001 standards, prohibit `#delay` primitives, and output a single code block.
+
+streamlit>=1.35
