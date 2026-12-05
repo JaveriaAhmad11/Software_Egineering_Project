@@ -1,12 +1,12 @@
-"""Prompt test runner (S1-09 / SCRUM-29, pipeline mode SCRUM-53) - Laraib Samreen.
+"""Prompt test runner (S1-09 / SCRUM-29, pipeline mode SCRUM-53, runner options SCRUM-63) - Laraib Samreen.
 
 Default mode (Sprint 1): sends each request in prompt_cases.json to the rtl_gen agent, checks the
 Verilog against the hallucination checklist (H-rules from the shared lint module) and compiles it
 with the verifier harness. Each run is appended to docs/sprint1/prompt_test_results.md
 
-Pipeline mode (Sprint 3): runs every case through agents.pipeline.run_pipeline (spec, RTL,
+Pipeline mode (Sprint 3/4): runs every case through agents.pipeline.run_pipeline (spec, RTL,
 testbench, verify and repair, lint, report) and appends a dated section to
-docs/sprint3/pipeline_results.md
+docs/sprint3/pipeline_results.md (or --out FILE).
 
 Usage (repo root, venv active):
     set RUN_BY=Laraib
@@ -14,6 +14,7 @@ Usage (repo root, venv active):
     python -m tests.run_prompt_cases --only PC-01,PC-03      a subset of the cases
     python -m tests.run_prompt_cases --pipeline              Sprint 3 mode, all cases
     python -m tests.run_prompt_cases --pipeline --only PC-07
+    python -m tests.run_prompt_cases --pipeline --cases tests/edge_cases.json --out docs/sprint4/edge_case_results.md
 """
 import argparse
 import json
@@ -32,10 +33,8 @@ PIPELINE_OUT_FILE = Path("docs/sprint3/pipeline_results.md")
 PROMPT_VERSION = "v1.0"
 
 
-# ---- shared helpers ------------------------------------------------------------------------
-
 def load_cases(only=None, path=CASES_FILE):
-    """Read the golden set; `only` is a comma-separated list of case ids (e.g. 'PC-01,PC-03')."""
+    """Read a case JSON file; `only` is a comma-separated list of case ids (e.g. 'PC-01,PC-03')."""
     cases = json.loads(Path(path).read_text(encoding="utf-8"))
     if only:
         wanted = {x.strip().upper() for x in only.split(",") if x.strip()}
@@ -64,8 +63,6 @@ def _cell(value) -> str:
     return str(value).replace("|", "/").replace("\n", " ").strip()
 
 
-# ---- Sprint 1 mode: rtl_gen + hallucination checks + compile ---------------------------------
-
 def write_results(rows):
     """Append this run as a new section; earlier runs are kept."""
     run_by = os.getenv("RUN_BY", "unknown")
@@ -87,15 +84,17 @@ def write_results(rows):
 def run_prompt_mode(cases):
     rows = []
     for c in cases:
-        print(f"Running {c['id']} {c['name']} ...")
+        req = c.get("request") or c.get("prompt", "")
+        name = c.get("name") or ""
+        print(f"Running {c['id']} {name} ...")
         try:
-            code, path = get_code(generate_rtl(c["request"]))
+            code, path = get_code(generate_rtl(req))
         except Exception as e:
             msg = str(e)[:80]
             print("  -> ERROR:", msg)
-            rows.append((c["id"], c["name"], "ERROR", msg))
+            rows.append((c["id"], name, "ERROR", msg))
             continue
-        issues = check_rules(code, c["ports"])
+        issues = check_rules(code, c.get("ports", []))
         tmp = path or Path("tmp_case.v")
         if path is None:
             tmp.write_text(code, encoding="utf-8")
@@ -106,16 +105,16 @@ def run_prompt_mode(cases):
             msg = res["errors"][0]["message"] if res["errors"] else "unknown"
             issues.append(f"H4 compile failed: {msg[:50]}")
         status = "PASS" if not issues else "FAIL"
-        rows.append((c["id"], c["name"], status, "; ".join(issues) or "none"))
+        rows.append((c["id"], name, status, "; ".join(issues) or "none"))
         print("  ->", status)
     write_results(rows)
     print("Results appended to", OUT_FILE)
 
 
-# ---- Sprint 3 mode: every case through the full pipeline -------------------------------------
-
 def spec_fidelity(result, expected_ports):
     """Compare the port names in the extracted spec with the ports the request asked for."""
+    if not expected_ports:
+        return "n/a"
     spec = result.get("spec") or {}
     got = {p.get("name") for p in spec.get("ports", []) if isinstance(p, dict)}
     if not got:
@@ -136,7 +135,12 @@ def _testbench_check(result):
     check = result.get("testbench_check")
     if not check:
         return "-"
-    return "trusted" if check.get("trusted") else f"rejected: {check.get('reason', 'unknown')}"
+    if "trusted" in check:
+        return "trusted" if check.get("trusted") else f"rejected: {check.get('reason', 'unknown')}"
+    verdict = str(check.get("verdict", "")).lower()
+    if verdict in ("useful", "trusted", "ok", "pass"):
+        return "trusted"
+    return f"rejected: {check.get('message') or verdict or 'unknown'}"
 
 
 def pipeline_row(case, result, stats):
@@ -144,15 +148,16 @@ def pipeline_row(case, result, stats):
     ok = [s for s in stats if s.get("ok")]
     tokens = [s["total_tokens"] for s in ok if isinstance(s.get("total_tokens"), int)]
     verification = result.get("verification") or {}
+    repairs = result.get("repairs") if "repairs" in result else verification.get("iterations", "-")
     return {
         "id": case["id"],
-        "name": case["name"],
+        "name": case.get("name") or "",
         "status": result.get("status", "ERROR"),
         "stage": result.get("stage") or "-",
-        "repairs": verification.get("iterations", "-"),
+        "repairs": repairs,
         "testbench": _testbench_check(result),
         "lint": len(result.get("lint") or []),
-        "spec": spec_fidelity(result, case["ports"]),
+        "spec": spec_fidelity(result, case.get("ports", [])),
         "calls": len(stats),
         "failed_calls": len(stats) - len(ok),
         "avg_latency": sum(s["latency_s"] for s in ok) / len(ok) if ok else None,
@@ -164,8 +169,9 @@ def pipeline_row(case, result, stats):
 def run_pipeline_case(case, client, pipeline):
     """Run one case. An unexpected crash is recorded as an ERROR row, never hidden."""
     before = len(client.stats)
+    req = case.get("request") or case.get("prompt", "")
     try:
-        result = pipeline(case["request"], client=client)
+        result = pipeline(req, client=client)
     except Exception as exc:
         result = {"status": "ERROR", "stage": "pipeline",
                   "message": f"{type(exc).__name__}: {exc}"[:120]}
@@ -177,7 +183,8 @@ def write_pipeline_results(rows, results, client, total_cases, out_file=PIPELINE
     """Append one dated section to the pipeline results file; earlier runs are kept."""
     now = now or datetime.now()
     run_by = run_by or os.getenv("RUN_BY", "unknown")
-    versions = next((r["versions"] for r in results if r.get("versions")), {})
+    versions = next((r.get("prompt_versions") or r.get("versions")
+                     for r in results if r.get("prompt_versions") or r.get("versions")), {})
     version_text = ", ".join(f"{k} {v}" for k, v in sorted(versions.items())) or "not reported"
     count = lambda status: sum(1 for r in rows if r["status"] == status)
     calls = sum(r["calls"] for r in rows)
@@ -185,7 +192,8 @@ def write_pipeline_results(rows, results, client, total_cases, out_file=PIPELINE
     latencies = [r["avg_latency"] for r in rows if r["avg_latency"] is not None]
     tokens = [r["tokens"] for r in rows if r["tokens"] is not None]
     avg = f"{sum(latencies) / len(latencies):.1f} s" if latencies else "n/a"
-    exact = sum(1 for r in rows if r["spec"] == "exact")
+    with_ports = [r for r in rows if r["spec"] != "n/a"]
+    exact = sum(1 for r in with_ports if r["spec"] == "exact")
     partial = "" if len(rows) == total_cases else f" | PARTIAL: {len(rows)} of {total_cases} cases"
 
     out_file = Path(out_file)
@@ -193,20 +201,22 @@ def write_pipeline_results(rows, results, client, total_cases, out_file=PIPELINE
     new_file = not out_file.exists()
     with open(out_file, "a", encoding="utf-8") as f:
         if new_file:
-            f.write("# Pipeline Results (golden set through run_pipeline)\n")
+            f.write("# Pipeline Results (cases through run_pipeline)\n")
         f.write(f"\n## Run {now:%Y-%m-%d %H:%M} | model {getattr(client, 'model', 'unknown')} "
                 f"| run by {run_by}{partial}\n\n")
         f.write(f"* **Prompt versions:** {version_text}\n")
         f.write(f"* **Cases:** {len(rows)} | **PASS:** {count('PASS')} | **FAIL:** {count('FAIL')} "
                 f"| **ERROR:** {count('ERROR')}\n")
-        f.write(f"* **Spec ports exactly as requested:** {exact} of {len(rows)}\n")
+        if with_ports:
+            f.write(f"* **Spec ports exactly as requested:** {exact} of {len(with_ports)}\n")
         f.write(f"* **Gemini calls:** {calls} (failed: {failed}) | **Average latency per "
                 f"successful call:** {avg} | **Tokens:** {sum(tokens) if tokens else 'n/a'}\n\n")
         f.write("| Case | Status | Stage | Repairs | Testbench check | Lint findings | Spec ports "
                 "| Calls | Avg latency (s) |\n|---|---|---|---|---|---|---|---|---|\n")
         for r in rows:
             lat = f"{r['avg_latency']:.1f}" if r["avg_latency"] is not None else "-"
-            f.write(f"| {r['id']} {_cell(r['name'])} | {r['status']} | {_cell(r['stage'])} "
+            case_label = f"{r['id']} {_cell(r['name'])}".strip()
+            f.write(f"| {case_label} | {r['status']} | {_cell(r['stage'])} "
                     f"| {r['repairs']} | {_cell(r['testbench'])} | {r['lint']} | {_cell(r['spec'])} "
                     f"| {r['calls']} | {lat} |\n")
         problems = [r for r in rows if r["status"] != "PASS"]
@@ -237,7 +247,7 @@ def run_pipeline_mode(cases, client_factory=None, pipeline=None, out_file=PIPELI
     rows, results, interrupted = [], [], False
     try:
         for case in cases:
-            progress(f"Running {case['id']} {case['name']} ...")
+            progress(f"Running {case['id']} {case.get('name', '')} ...".strip())
             row, result = run_pipeline_case(case, client, pipeline)
             rows.append(row)
             results.append(result)
@@ -251,8 +261,6 @@ def run_pipeline_mode(cases, client_factory=None, pipeline=None, out_file=PIPELI
     return 2 if interrupted else 0
 
 
-# ---- entry point ---------------------------------------------------------------------------
-
 def main(argv=None, client_factory=None, pipeline=None) -> int:
     parser = argparse.ArgumentParser(
         prog="python -m tests.run_prompt_cases",
@@ -260,14 +268,19 @@ def main(argv=None, client_factory=None, pipeline=None) -> int:
     parser.add_argument("--pipeline", action="store_true",
                         help="run each case through the full pipeline and record docs/sprint3/pipeline_results.md")
     parser.add_argument("--only", metavar="IDS", help="comma-separated case ids, e.g. PC-01,PC-03")
+    parser.add_argument("--cases", metavar="FILE", default=str(CASES_FILE),
+                        help="case file (default: tests/prompt_cases.json)")
+    parser.add_argument("--out", metavar="FILE",
+                        help="results file for --pipeline (default: docs/sprint3/pipeline_results.md)")
     args = parser.parse_args(argv)
     try:
-        cases = load_cases(args.only)
-    except ValueError as exc:
+        cases = load_cases(args.only, args.cases)
+    except (ValueError, OSError) as exc:
         print(f"ERROR: {exc}")
         return 2
     if args.pipeline:
-        return run_pipeline_mode(cases, client_factory, pipeline)
+        out_file = Path(args.out) if args.out else PIPELINE_OUT_FILE
+        return run_pipeline_mode(cases, client_factory, pipeline, out_file=out_file)
     run_prompt_mode(cases)
     return 0
 
