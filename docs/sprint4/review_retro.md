@@ -1,5 +1,4 @@
-﻿@'
-# Sprint 4 Review, Retrospective and Metrics
+﻿# Sprint 4 Review, Retrospective and Metrics
 
 ## 1. Velocity, Sprints 1 to 4
 Source: Jira Reports > Velocity chart and Sprint report (fill from Jira, never estimate).
@@ -39,4 +38,3 @@ Note on numbering: <one sentence explaining how Jira sprint numbers map to the n
 ### What went well
 ### What did not go well
 ### What we change / lessons learned
-'@ | Set-Content -Path docs\sprint4\review_retro.md -Encoding utf8

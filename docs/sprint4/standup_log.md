@@ -14,4 +14,3 @@ Each entry is committed the same day. A burndown screenshot is saved in docs/spr
 - Today: open the SCRUM-61 PR; rerun the edge cases that failed with tool_missing; start SCRUM-67.
 - Blockers: streamlit missing from requirements.txt (Laraib); edge-case results need a rerun (Javeria).
 - Points burned so far: <from today's Jira burndown chart> / 40
-'@ | Add-Content -Path docs\sprint4\standup_log.md -Encoding utf8

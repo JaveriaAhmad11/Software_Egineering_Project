@@ -1,5 +1,4 @@
-@'
-# Sprint 4 Planning Notes
+﻿# Sprint 4 Planning Notes
 
 | Item | Value |
 |---|---|
@@ -44,4 +43,3 @@ The UI (SCRUM-62, SCRUM-63), the report chapters and the demo script are never c
 - Cross-review ring: Laraib's PRs by Areesha, Areesha's by Shamin, Shamin's by Javeria, Javeria's by Laraib, within 24 hours.
 - Feature freeze: all code PRs merged before the freeze; after that only bug-fix PRs and report work.
 - Own API key in a local .env; keys never in commits or screenshots.
-'@ | Set-Content -Path docs\sprint4\planning_notes.md -Encoding utf8
