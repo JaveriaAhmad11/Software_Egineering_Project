@@ -1,4 +1,4 @@
-@'
+﻿@'
 # Sprint 4 Review, Retrospective and Metrics
 
 ## 1. Velocity, Sprints 1 to 4
@@ -18,7 +18,7 @@ Note on numbering: <one sentence explaining how Jira sprint numbers map to the n
 |---|---|---|
 | Sprint 3, 27 Nov 2026 | 137 passed | local pytest run |
 | Sprint 4 start, 8 Dec 2026, Streamlit not installed in venv | 286 passed, 1 skipped | python -m pytest tests -q |
-| Sprint 4 start, 8 Dec 2026, Streamlit installed | <fill in after step 0.1> | python -m pytest tests -q |
+| Sprint 4 start, 8 Dec 2026, Streamlit installed | 297 passed | python -m pytest tests -q |
 | Sprint 4 end | | |
 
 ## 3. Evidence index

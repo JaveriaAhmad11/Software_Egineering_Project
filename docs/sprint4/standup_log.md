@@ -1,5 +1,4 @@
-@'
-# Sprint 4 Standup Log
+﻿# Sprint 4 Standup Log
 
 Each entry is committed the same day. A burndown screenshot is saved in docs/sprint4/screenshots/ at each standup.
 
@@ -8,4 +7,11 @@ Each entry is committed the same day. A burndown screenshot is saved in docs/spr
 - Today: Sprint 4 planning notes, impediment log and review/retro file; first burndown screenshot.
 - Blockers: Streamlit missing from requirements.txt, so the UI tests are skipped in a clean environment (see impediment_log.md).
 - Points burned so far: <from the Jira burndown chart> / 40
-'@ | Set-Content -Path docs\sprint4\standup_log.md -Encoding utf8
+
+
+## 2026-12-09 (Day 2)
+- Done: Sprint 4 tracking files committed and pushed (SCRUM-61 branch); synced main; Streamlit installed in venv, tests now 297 passed; read Javeria's edge-case results and found that 4 of 7 cases stopped with tool_missing (iverilog not found), so they did not test the pipeline.
+- Today: open the SCRUM-61 PR; rerun the edge cases that failed with tool_missing; start SCRUM-67.
+- Blockers: streamlit missing from requirements.txt (Laraib); edge-case results need a rerun (Javeria).
+- Points burned so far: <from today's Jira burndown chart> / 40
+'@ | Add-Content -Path docs\sprint4\standup_log.md -Encoding utf8
