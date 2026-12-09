@@ -1,0 +1,10 @@
+﻿# Known Limitations (Sprint 4)
+
+Each item is a behaviour seen in a live run on 2026-12-09 that we decided to record rather than fix.
+
+| ID | Limitation | Evidence | Why not fixed |
+|---|---|---|---|
+| KL-1 | Buses wider than 64 bits are rejected at spec intake | edge-01 (128-bit bus): spec rejected, width must be between 1 and 64 | Deliberate bound in agents/spec_intake/schema.py; larger designs are out of scope for the project |
+| KL-2 | The spec stage may add ports the user did not ask for (for example clk and rst on a combinational ALU) | edge-05 (4-bit ALU), edge-06 (module named always) | Model-written spec; the port contract and port guard keep the design consistent with the spec |
+| KL-3 | Results vary between runs of the same request | edge-06 failed at port_check in one run and passed in another | LLM output is not deterministic; the simulator remains the only judge |
+| KL-4 | One model call took 43.0 s against a 45 s timeout | edge-06 live run, gemini-3.5-flash-lite | Configurable timeout (.env.example); replay mode covers the demo |
