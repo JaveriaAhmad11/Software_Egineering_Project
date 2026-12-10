@@ -3,8 +3,8 @@
 | Item | Value |
 |---|---|
 | Sprint | 4 of 4 (final) |
-| Dates | <start date from Jira> to <end date from Jira> |
-| Committed | 40 story points (10 per member), checked against Sprint 3 velocity of <points completed in Sprint 3, from Jira Velocity report> |
+| Dates | 3 Dec 2026 to 11 Dec 2026 |
+| Committed | 40 story points (10 per member), checked against Sprint 3 velocity of 40 points |
 | Scrum Master | Shamin Bibi |
 | Product Owner | Areesha Naeem |
 | Developers | Laraib Samreen, Javeria Ahmad |
@@ -43,3 +43,4 @@ The UI (SCRUM-62, SCRUM-63), the report chapters and the demo script are never c
 - Cross-review ring: Laraib's PRs by Areesha, Areesha's by Shamin, Shamin's by Javeria, Javeria's by Laraib, within 24 hours.
 - Feature freeze: all code PRs merged before the freeze; after that only bug-fix PRs and report work.
 - Own API key in a local .env; keys never in commits or screenshots.
+

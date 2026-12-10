@@ -5,12 +5,12 @@ Source: Jira Reports > Velocity chart and Sprint report (fill from Jira, never e
 
 | Sprint | Dates (Jira) | Committed | Completed | % | Scrum Master | Product Owner |
 |---|---|---|---|---|---|---|
-| 1 | | | | | Laraib | Javeria |
-| 2 | | | | | Javeria | Shamin |
-| 3 | | | | | Areesha | Laraib |
-| 4 | | | | | Shamin | Areesha |
+| 1 | 27Sep to 10Oct | 0 | 31 | n/a: 31 points added after the sprint started | Laraib | Javeria |
+| 2 | 9Nov - 15Nov | 36 | 36 | 100% | Javeria | Shamin |
+| 3 | 23Nov - 1stDEc | 40 | 40 | 100% | Areesha | Laraib |
+| 4 | 3 Dec to 11 Dec 2026 | 40 | (fill on 11 Dec) | (fill on 11 Dec) | Shamin | Areesha |
 
-Note on numbering: <one sentence explaining how Jira sprint numbers map to the numbering used in the report>.
+Note on numbering: Jira sprint names (Sprint 0 to Sprint 4) are the same as the sprint numbers used in this report. Sprint 0 committed 8 and completed 8..
 
 ## 2. Test counts
 | Point in time | Result | Source |
@@ -38,3 +38,4 @@ Note on numbering: <one sentence explaining how Jira sprint numbers map to the n
 ### What went well
 ### What did not go well
 ### What we change / lessons learned
+
