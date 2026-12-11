@@ -5,12 +5,12 @@ Source: Jira Reports > Velocity chart and Sprint report (fill from Jira, never e
 
 | Sprint | Dates (Jira) | Committed | Completed | % | Scrum Master | Product Owner |
 |---|---|---|---|---|---|---|
-| 1 | 27Sep to 10Oct | 0 | 31 | n/a: 31 points added after the sprint started | Laraib | Javeria |
-| 2 | 9Nov - 15Nov | 36 | 36 | 100% | Javeria | Shamin |
-| 3 | 23Nov - 1stDEc | 40 | 40 | 100% | Areesha | Laraib |
-| 4 | 3 Dec to 11 Dec 2026 | 40 | (fill on 11 Dec) | (fill on 11 Dec) | Shamin | Areesha |
+| 1 | not recorded in Jira (standup log: 19 to 23 Oct 2026) | 0 | 31 | n/a (Jira shows 0 committed) | Laraib | Javeria |
+| 2 | 9 Nov to 15 Nov 2026 | 36 | 36 | 100% | Javeria | Shamin |
+| 3 | 23 Nov to 1 Dec 2026 | 40 | 40 | 100% | Areesha | Laraib |
+| 4 | 3 Dec to 11 Dec 2026 | 40 | (fill at sprint end) | (fill at sprint end) | Shamin | Areesha |
 
-Note on numbering: Jira sprint names (Sprint 0 to Sprint 4) are the same as the sprint numbers used in this report. Sprint 0 committed 8 and completed 8..
+Note on numbering: Jira sprint names (Sprint 0 to Sprint 4) are the same as the sprint numbers used in this report. Sprint 0 (27 Sep to 10 Oct 2026) committed 8 and completed 8. Sprint lengths in calendar days, from the Jira dates: Sprint 0 14, Sprint 2 7, Sprint 3 9, Sprint 4 9; Sprint 1 has no dates in Jira. The course asks for two-week sprints..
 
 ## 2. Test counts
 | Point in time | Result | Source |
@@ -38,4 +38,7 @@ Note on numbering: Jira sprint names (Sprint 0 to Sprint 4) are the same as the 
 ### What went well
 ### What did not go well
 ### What we change / lessons learned
+
+
+
 

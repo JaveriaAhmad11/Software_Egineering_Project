@@ -23,3 +23,10 @@ Sprint 4 ran from 3 Dec to 11 Dec 2026. This log was started on Day 6 (8 Dec); s
 - Blockers: streamlit missing from requirements.txt (Laraib); edge-case rerun on main (Javeria).
 - Points burned so far: <from today's Jira burndown chart> / 40
 
+
+## 2026-12-11 (Day 9)
+- Done: SCRUM-67 spec checks and known limitations; golden-set rerun; retro table corrected with the real sprint dates.
+- Today: Chapter 5 (SCRUM-71); the SCRUM-61 closing steps happen when the sprint ends.
+- Blockers: streamlit missing from requirements.txt (Laraib)
+- Points burned so far: (fill from the Jira burndown) / 40
+
