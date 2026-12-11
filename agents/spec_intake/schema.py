@@ -23,6 +23,20 @@ VALID_DIRECTIONS = ("input", "output", "inout")
 IDENTIFIER_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 MIN_WIDTH = 1
 MAX_WIDTH = 64
+# Verilog-2001 keywords: a module or port may not use one as its name (SCRUM-67)
+VERILOG_RESERVED_WORDS = frozenset("""
+always and assign automatic begin buf bufif0 bufif1 case casex casez cell cmos config
+deassign default defparam design disable edge else end endcase endconfig endfunction
+endgenerate endmodule endprimitive endspecify endtable endtask event for force forever
+fork function generate genvar highz0 highz1 if ifnone incdir include initial inout input
+instance integer join large liblist library localparam macromodule medium module nand
+negedge nmos nor noshowcancelled not notif0 notif1 or output parameter pmos posedge
+primitive pull0 pull1 pulldown pullup pulsestyle_ondetect pulsestyle_onevent rcmos real
+realtime reg release repeat rnmos rpmos rtran rtranif0 rtranif1 scalared showcancelled
+signed small specify specparam strong0 strong1 supply0 supply1 table task time tran
+tranif0 tranif1 tri tri0 tri1 triand trior trireg unsigned use vectored wait wand weak0
+weak1 while wire wor xnor xor
+""".split())
 
 REQUIRED_SPEC_KEYS = (
     "module_name",
@@ -36,7 +50,8 @@ REQUIRED_SPEC_KEYS = (
 def _check_identifier(value: Any, what: str) -> None:
     if not isinstance(value, str) or not IDENTIFIER_RE.match(value):
         raise SpecError(f"{what} is not a valid identifier: {value!r}")
-
+    if value in VERILOG_RESERVED_WORDS:
+        raise SpecError(f"{what} is a Verilog reserved word: {value!r}")
 
 def validate_spec(spec: dict) -> dict:
     """Validate a spec dict and return it unchanged.
@@ -81,7 +96,10 @@ def validate_spec(spec: dict) -> dict:
                 f"ports[{i}].width must be between {MIN_WIDTH} and {MAX_WIDTH}, "
                 f"got {width}"
             )
-
+    if not any(p["direction"] in ("output", "inout") for p in ports):
+        raise SpecError(
+            "spec has no output port: a design needs at least one output or inout"
+        )
     behaviour = spec["behaviour"]
     if not isinstance(behaviour, list) or not behaviour:
         raise SpecError("behaviour must be a non-empty list")
