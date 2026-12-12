@@ -30,3 +30,9 @@ Sprint 4 ran from 3 Dec to 11 Dec 2026. This log was started on Day 6 (8 Dec); s
 - Blockers: streamlit missing from requirements.txt (Laraib)
 - Points burned so far: (fill from the Jira burndown) / 40
 
+
+## 2026-12-12 (Day 10)
+- Done: Chapter 5 draft committed; sprint-close message sent to the team.
+- Today: collect the team’s final card status; complete the sprint in Jira; final velocity and retro.
+- Blockers: teammates still finishing their cards.
+- Points burned so far: <28> / 40
